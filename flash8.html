@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Darkness & Light</title>
+    <style>
+        /*
+        * CSS for Styling and Initial Setup
+        */
+        body {
+            /* Full dark background */
+            background-color: black;
+            color: #ccc; 
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            position: relative;
+            /* Hides the default mouse cursor */
+            cursor: none; 
+        }
+
+        /* Style for the audio control icon */
+        #audio-control {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 1.5em; /* Large enough to tap on mobile */
+            cursor: pointer;
+            color: #555; /* Very subtle gray color */
+            transition: color 0.3s;
+            z-index: 10; 
+        }
+        #audio-control:hover {
+            color: #999;
+        }
+
+        /* Container for the hidden message */
+        #message-container {
+            text-align: center;
+            padding: 20px;
+            max-width: 90%;
+            position: relative;
+            z-index: 5;
+            color: white; 
+            font-size: 1.5em; 
+            font-weight: bold;
+            line-height: 1.5;
+        }
+        
+        /* The main flashlight effect overlay */
+        #dark-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Smaller flashlight size */
+            background: radial-gradient(circle at 50% 50%, transparent 40px, black 80px);
+            background-position: center center;
+            background-repeat: no-repeat;
+            pointer-events: none; 
+            z-index: 8; 
+            filter: brightness(0.1); 
+        }
+        
+        /* Responsive adjustments for mobile */
+        @media (max-width: 600px) {
+            #message-container {
+                font-size: 1.2em;
+            }
+            #dark-overlay {
+                background: radial-gradient(circle at 50% 50%, transparent 60px, black 120px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="background-audio" loop>
+        <source src="Ordinary Song.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <div id="audio-control" title="Toggle Background Audio">
+        ▶️
+    </div>
+
+    <div id="message-container">
+        
+        <p style=text-align: center;>
+            I just want to say goodnight with a twist, with this beautiful lady...<br>
+		I am always excited to see your smile and eyes.. and nose and.. cheek...<br>
+		and hair.. Yeah, at the same time I will always be apologetically <br>
+		approach you.. i know i wronged you before... but just let me be<br>
+		this time... I will do my best to make you smile... It is always<br>
+			your smile that change everything when I see it...<br>
+
+        </p>
+    </div>
+    
+    <div id="dark-overlay"></div>
+
+
+    <script>
+        const overlay = document.getElementById('dark-overlay');
+        const audio = document.getElementById('background-audio');
+        const audioControl = document.getElementById('audio-control');
+        
+        // Function to update the flashlight position
+        function updateFlashlight(x, y) {
+            overlay.style.backgroundPosition = `${x}px ${y}px`;
+        }
+        
+        // Function to toggle audio playback and change the icon
+        function toggleAudio() {
+            if (audio.paused) {
+                // Audio is paused, try to play it
+                const playPromise = audio.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        // Playback started successfully
+                        audioControl.innerHTML = '⏸️'; // Change to Pause icon
+                        audioControl.style.color = 'lime'; // Give it a subtle 'on' color
+                    }).catch(error => {
+                        // Playback failed (browser policy)
+                        console.error("Failed to start audio playback:", error);
+                        // Optional: Alert user or keep icon as 'Play'
+                    });
+                }
+            } else {
+                // Audio is playing, pause it
+                audio.pause();
+                audioControl.innerHTML = '▶️'; // Change to Play icon
+                audioControl.style.color = '#555';
+            }
+        }
+        
+        // Attach the toggle function to the control icon
+        audioControl.addEventListener('click', toggleAudio);
+        audioControl.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Prevent accidental scrolling/flashlight movement
+            toggleAudio();
+        });
+
+        // --- Event Listeners for Flashlight Movement ---
+
+        document.addEventListener('mousemove', (e) => {
+            updateFlashlight(e.clientX, e.clientY);
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            e.preventDefault(); 
+            const touch = e.touches[0];
+            updateFlashlight(touch.clientX, touch.clientY);
+        });
+        
+        // Initial setup on load
+        window.onload = () => {
+            updateFlashlight(window.innerWidth / 2, window.innerHeight / 2);
+            // We don't call toggleAudio here; the user must click the icon to start the sound.
+        };
+    </script>
+
+</body>
+</html>
